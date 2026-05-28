@@ -22,7 +22,7 @@ Run the same checks as CI:
 npm run validate:config
 npx prisma validate
 npm run lint
-npm run type-check
+npm run typecheck
 npm test
 npm run build
 docker build -t triptally:ci .
