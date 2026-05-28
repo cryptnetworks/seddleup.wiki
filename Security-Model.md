@@ -12,6 +12,7 @@
 - Provider access tokens and refresh tokens are not stored.
 - OAuth login uses a local short-lived, single-use handoff token.
 - The handoff token is stored in an HTTP-only cookie and consumed by the credentials provider.
+- Password reset, email verification, MFA session handoff, and OAuth handoff tokens are stored only as keyed HMAC digests.
 - OAuth account linking requires a current app session.
 
 ## CSRF
