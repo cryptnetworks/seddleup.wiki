@@ -37,7 +37,19 @@ Configured globally:
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy`
 - `Strict-Transport-Security`
+- `Cross-Origin-Opener-Policy: same-origin`
 
 ## Residual Notes
 
-The CSP permits inline scripts/styles for Next.js compatibility and the theme bootstrap script. If strict nonce/hash CSP support is added later, this can be tightened.
+The CSP permits inline scripts/styles for Next.js compatibility and the theme bootstrap script. Development mode may also require browser eval support for React diagnostics, but production should not rely on `unsafe-eval`. If strict nonce/hash CSP support is added later, this can be tightened.
+
+## Security Testing
+
+Automated coverage includes:
+
+- Unit tests that verify security headers remain configured.
+- Unit tests that verify user-controlled text is escaped by React rendering.
+- API/session tests for stale sessions, disabled users, MFA, CSRF, and role checks.
+- GitHub Actions security workflow for high-severity npm audit, CodeQL, Trivy filesystem scan, and Trivy Docker image scan.
+
+`npm run security:audit` currently fails only high or critical npm advisories. Moderate advisories are reviewed separately because some upstream fixes require breaking changes.
