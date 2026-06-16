@@ -25,9 +25,16 @@ Main entities:
 
 - `User`
 - `Trip`
+- `TripMember`
 - `Participant`
 - `Expense`
 - `ExpenseShare`
+- `PaymentMethod`
+- `Receipt`
+- `ReceiptLineItem`
+- `RetailerLookupCache`
+- `DiscordAccount`
+- `DiscordLinkToken`
 - `PasswordResetToken`
 - `EmailVerificationToken`
 - `TwoFactorChallenge`
@@ -46,5 +53,46 @@ Main entities:
 - `app/api/auth` - NextAuth, custom login, OAuth start/callback
 - `lib/actions` - server actions grouped by domain
 - `lib/auth.ts` - NextAuth options and credential flow
+- `lib/trip-access.ts` - trip membership lookup and manager enforcement
+- `lib/trip-permissions.ts` - pure permission and expense status rules
+- `lib/receipts` - local receipt storage, parsing, and itemized split helpers
+- `lib/item-lookup` - retailer lookup provider abstraction and cache-backed service
+- `lib/discord` - Discord request verification and account linking helpers
 - `lib/validation.ts` - Zod schemas and form helpers
 - `lib/calculations.ts` - expense/balance calculations
+
+## Collaborative Expense Model
+
+Trips have explicit memberships in `TripMember`. The trip owner is also recorded
+as an `owner` member for consistent access checks. Participant records may link
+to app users through `Participant.userId`; when a manager adds a participant
+whose email matches an account, that user is added as a trip member.
+
+Expenses track `createdByUserId`, `paidByUserId`, `updatedByUserId`, and
+`status`. Draft expenses are private to the creator and managers and are not
+included in balances. Submitted, approved, disputed, and settled expenses are
+included in balances. Settled expenses are locked from normal edits and deletes.
+
+Trip, participant, and expense changes write trip-scoped audit log rows with
+before/after JSON where practical.
+
+## Expansion Services
+
+Payment methods store only provider labels, handles, links, visibility, and
+notes. They are shown only inside authenticated trip settlement views.
+
+Receipts are stored on the local filesystem, not in public assets. Database rows
+track file metadata, parser output, raw extracted text, normalized totals, and
+line items. File download routes enforce trip membership.
+
+Retail item lookup is provider-based. The mock provider supports development and
+tests; real retailers should be added only through official or affiliate APIs.
+Lookup results are cached in `RetailerLookupCache`.
+
+Discord uses the HTTP interactions model. The app verifies Discord signatures,
+supports private `/link` account linking, and handles basic trip commands for
+linked users.
+
+---
+
+[Wiki Home](Home) | [Running with Docker](Running-with-Docker) | [Configuration](Configuration) | [Troubleshooting](Troubleshooting)

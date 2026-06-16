@@ -6,6 +6,12 @@
 - Production cookies are secure and HTTP-only where applicable.
 - Protected server access validates the current session user against the database.
 - Deleted or disabled users are rejected even if a stale JWT exists.
+- Receipt files are stored outside public assets and served only after trip
+  membership authorization.
+- Payment methods store only external handles or links, never payment
+  credentials.
+- Retail lookup runs server-side so provider keys are not exposed to clients.
+- Discord interactions verify request signatures before processing commands.
 
 ## OAuth
 
@@ -55,3 +61,7 @@ Automated coverage includes:
 - CodeQL is expected to run through GitHub default setup in repository settings.
 
 `npm run security:audit` currently fails high or critical advisories. The dependency tree is expected to audit cleanly; vulnerable transitive dependencies are remediated with scoped npm overrides when upstream packages lag patched versions.
+
+---
+
+[Wiki Home](Home) | [Running with Docker](Running-with-Docker) | [Configuration](Configuration) | [Troubleshooting](Troubleshooting)
