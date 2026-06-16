@@ -6,6 +6,7 @@ This wiki is the operational and contributor documentation for the project.
 
 ## Start Here
 
+- [Installation](Installation)
 - [Running with Docker](Running-with-Docker)
 - [Configuration](Configuration)
 - [Cloudflare Tunnel Deployment](Cloudflare-Tunnel-Deployment)
@@ -22,8 +23,11 @@ This wiki is the operational and contributor documentation for the project.
 ## Current Published Image
 
 ```bash
-docker pull ghcr.io/cryptnetworks/seddleup:sha-292a632@sha256:9a2387e29e29bf862a056619192a3cf3256b74a5d4fc67e97467321c43957207
+docker pull ghcr.io/cryptnetworks/seddleup:latest
 ```
+
+Use the `latest` tag for normal installs and updates. Pin a digest only when a
+deployment intentionally needs an immutable image reference.
 
 ## Main Capabilities
 
@@ -37,4 +41,3 @@ docker pull ghcr.io/cryptnetworks/seddleup:sha-292a632@sha256:9a2387e29e29bf862a
 - Docker healthcheck at `/api/health`
 - SQLite persistence in the Docker volume at `/app/data`
 - CI, Docker image publishing, dependency review, Dependabot, and security scan automation
-

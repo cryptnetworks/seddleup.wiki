@@ -1,14 +1,26 @@
 # Running with Docker
 
-SeddleUp is intended to run as a Docker container in production. The container starts as a non-root user, validates configuration, generates Prisma Client, applies Prisma migrations, and starts the Next.js production server.
+SeddleUp is intended to run as a Docker container in production. The container
+starts as a non-root user, validates configuration, generates Prisma Client,
+applies Prisma migrations, and starts the Next.js production server.
 
-## Pull the Image
+Use this page when you already understand the overall install flow and need the
+Docker commands. For a first install, start with [Installation](Installation).
+
+## Step 1: Pull the Image
+
+Use the published GitHub Container Registry image for normal deployments:
 
 ```bash
-docker pull ghcr.io/cryptnetworks/seddleup:sha-292a632@sha256:9a2387e29e29bf862a056619192a3cf3256b74a5d4fc67e97467321c43957207
+docker pull ghcr.io/cryptnetworks/seddleup:latest
 ```
 
-## Prepare Environment
+Digest-pinned image references are useful for reproducible rollbacks or change
+controlled environments, but the default operator examples use `:latest`.
+
+## Step 2: Prepare Environment
+
+Create `.env` from the Docker example in the application repository:
 
 ```bash
 cp .env.docker.example .env
@@ -32,21 +44,31 @@ AUTH_CONFIG_ENCRYPTION_KEY=paste-generated-secret-here
 SMTP_ENABLED=false
 ```
 
-## Run a Single Container
+For public deployments, replace the URL values with the final HTTPS origin
+before configuring OAuth or email links.
+
+## Step 3: Run a Single Container
+
+Create the persistent SQLite volume:
 
 ```bash
 docker volume create seddleup_data
+```
+
+Start SeddleUp:
+
+```bash
 
 docker run --name seddleup \
   -p 3000:3000 \
   -v seddleup_data:/app/data \
   --env-file .env \
-  ghcr.io/cryptnetworks/seddleup:sha-292a632@sha256:9a2387e29e29bf862a056619192a3cf3256b74a5d4fc67e97467321c43957207
+  ghcr.io/cryptnetworks/seddleup:latest
 ```
 
 Open `http://localhost:3000`.
 
-## Healthcheck
+## Step 4: Check Health
 
 ```bash
 curl http://localhost:3000/api/health
@@ -54,9 +76,16 @@ curl http://localhost:3000/api/health
 
 The Docker image also defines a healthcheck that calls `/api/health` every 30 seconds.
 
-## Run with Docker Compose
+If the container does not stay running, inspect logs with:
 
-The included Compose file builds the local Dockerfile by default and runs SeddleUp privately on the Docker network:
+```bash
+docker logs seddleup
+```
+
+## Step 5: Run with Docker Compose
+
+The included Compose file builds the local Dockerfile by default and runs
+SeddleUp privately on the Docker network:
 
 ```bash
 docker compose up -d --build seddleup
@@ -69,12 +98,13 @@ the old volume before switching names. On startup, SeddleUp migrates
 `/app/data/triptally.db` to `/app/data/seddleup.db` when the old file exists in
 the mounted volume and the new file is absent.
 
-To use the pinned GHCR image instead of building locally, override the service image:
+To use the published GHCR image instead of building locally, override the service
+image:
 
 ```yaml
 services:
   seddleup:
-    image: ghcr.io/cryptnetworks/seddleup:sha-292a632@sha256:9a2387e29e29bf862a056619192a3cf3256b74a5d4fc67e97467321c43957207
+    image: ghcr.io/cryptnetworks/seddleup:latest
     build: null
 ```
 
@@ -88,3 +118,5 @@ SQLite lives at:
 
 Always mount `/app/data` to a persistent Docker volume.
 
+The application database, receipt uploads when configured under `/app/data`, and
+legacy migration files all depend on that volume surviving container replacement.

@@ -2,7 +2,10 @@
 
 Cloudflare Tunnel publishes SeddleUp without opening inbound ports on the server. The `cloudflared` container makes an outbound connection to Cloudflare and forwards traffic to `http://seddleup:3000` on the Docker network.
 
-## Environment
+Use this path when Cloudflare should be the public entry point and the server
+should not expose ports `80` or `443`.
+
+## Step 1: Configure Environment
 
 ```env
 COMPOSE_PROFILES=cloudflare
@@ -21,7 +24,9 @@ TOKEN_DIGEST_SECRET=
 AUTH_CONFIG_ENCRYPTION_KEY=
 ```
 
-## Cloudflare Setup
+The three URL values must use the public HTTPS hostname, not `localhost`.
+
+## Step 2: Create the Cloudflare Tunnel
 
 In Cloudflare Zero Trust:
 
@@ -31,15 +36,36 @@ In Cloudflare Zero Trust:
 4. Set the service to `http://seddleup:3000`.
 5. Copy the tunnel token into `.env` as `CLOUDFLARE_TUNNEL_TOKEN`.
 
-## Start
+The service value must stay on the Docker network address
+`http://seddleup:3000`. Do not point Cloudflare at `localhost` unless
+`cloudflared` is running directly on the host outside Compose.
+
+## Step 3: Start the Profile
 
 ```bash
 docker compose --profile cloudflare up -d --build
 ```
+
+Confirm both the app and tunnel containers are running:
+
+```bash
+docker compose ps
+docker compose logs cloudflared
+```
+
+## Step 4: Verify the Public URL
+
+Open `https://app.example.com` and check the health endpoint:
+
+```bash
+curl https://app.example.com/api/health
+```
+
+If the tunnel is connected but the site is unavailable, recheck the Cloudflare
+public hostname service and the Compose network.
 
 ## Notes
 
 - No public inbound ports are required.
 - Do not also run the `nginx` profile unless intentionally deploying both paths.
 - If the site is unavailable, confirm the Cloudflare hostname service is exactly `http://seddleup:3000`.
-

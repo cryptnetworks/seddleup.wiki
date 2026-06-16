@@ -1,6 +1,15 @@
 # Configuration
 
-SeddleUp reads configuration from environment variables. Docker deployments should start from `.env.docker.example`.
+SeddleUp reads configuration from environment variables. Docker deployments
+should start from `.env.docker.example`.
+
+Configuration has three layers:
+
+1. Required runtime values that let the app boot.
+2. Public URL values that make sessions, email links, OAuth redirects, and
+   reverse proxies agree on the same origin.
+3. Optional feature values for SMTP, uploads, item lookup, Discord, and OAuth
+   providers.
 
 ## Required Values
 
@@ -14,6 +23,10 @@ TOKEN_DIGEST_SECRET=generate-a-long-random-secret
 AUTH_CONFIG_ENCRYPTION_KEY=generate-a-long-random-secret
 ```
 
+`DATABASE_URL` should point at `/app/data/seddleup.db` for Docker installs so
+the SQLite database lives in the persistent volume instead of the container
+filesystem.
+
 `AUTH_URL` should also match the public URL when deployed behind a proxy:
 
 ```env
@@ -22,7 +35,7 @@ AUTH_URL=https://app.example.com
 
 ## Secrets
 
-Generate separate values:
+Generate separate values and keep them in your deployment secret store:
 
 ```bash
 openssl rand -base64 32
@@ -36,6 +49,10 @@ openssl rand -base64 32
 
 Changing `TOKEN_DIGEST_SECRET` invalidates outstanding password reset, email verification, MFA session handoff, and OAuth handoff tokens. Back up `AUTH_CONFIG_ENCRYPTION_KEY`. Losing it prevents decrypting stored provider secrets.
 
+Do not reuse one value for all three settings. Rotating them has different
+operational effects, and separating them limits the blast radius of a leaked
+secret.
+
 ## Public URL Values
 
 For public deployments, these should all be the public HTTPS URL:
@@ -48,7 +65,13 @@ PUBLIC_APP_URL=https://app.example.com
 
 If OAuth redirects to `localhost`, HTTP, or `0.0.0.0`, these values are usually wrong or missing.
 
+Set these values before creating OAuth provider applications. Provider callback
+URLs should be registered against the same public origin users will open in the
+browser.
+
 ## Compose Profiles
+
+Use one public deployment profile at a time:
 
 ```env
 COMPOSE_PROFILES=cloudflare
@@ -64,7 +87,9 @@ Leave `COMPOSE_PROFILES` empty only when running the private app container witho
 
 ## SMTP
 
-SMTP is optional but recommended for production:
+SMTP is optional but recommended for production. Without SMTP, SeddleUp can
+start, but users cannot receive password reset, verification, invitation, or
+email MFA messages.
 
 ```env
 SMTP_ENABLED=true
@@ -80,6 +105,9 @@ PASSWORD_RESET_TOKEN_MINUTES=45
 
 Use `SMTP_SECURE=false` for port `587` with STARTTLS. Use `SMTP_SECURE=true` for implicit TLS ports such as `465`.
 
+Set `SMTP_FROM` to an address your mail provider is allowed to send from. Keep
+`EMAIL_APP_NAME` set to `SeddleUp` so user-facing mail matches the app branding.
+
 ## Receipts
 
 ```env
@@ -91,6 +119,9 @@ MAX_RECEIPT_UPLOAD_MB=10
 Receipt uploads are disabled until `RECEIPT_UPLOAD_ENABLED=true` is set. For
 Docker, prefer `RECEIPT_UPLOAD_DIR=/app/data/uploads/receipts` so uploaded files
 live in the persistent app volume and are not served as static public files.
+
+If uploads are enabled, include the upload directory in backup and restore
+procedures along with the SQLite database.
 
 ## Item Lookup
 
@@ -125,3 +156,13 @@ configured. Configure Discord interactions to call `/api/discord/interactions`
 on the public app URL. `DISCORD_GUILD_ID` is optional and useful for development
 command registration.
 
+## Preflight Checklist
+
+Before starting or recreating the production container, confirm:
+
+- `NODE_ENV=production`.
+- `DATABASE_URL=file:/app/data/seddleup.db`.
+- `NEXTAUTH_URL`, `AUTH_URL`, and `PUBLIC_APP_URL` match the final public URL.
+- The three required secrets are unique generated values.
+- SMTP is configured when users need email-driven flows.
+- Exactly one Compose profile is selected for public deployment.

@@ -1,6 +1,7 @@
 ## SeddleUp
 
 - [Home](Home)
+- [Installation](Installation)
 - [Running with Docker](Running-with-Docker)
 - [Configuration](Configuration)
 - [Cloudflare Tunnel Deployment](Cloudflare-Tunnel-Deployment)
