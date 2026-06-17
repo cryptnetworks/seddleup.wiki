@@ -23,9 +23,7 @@ npm run build
 
 The Docker workflow builds the app image and publishes to GitHub Container Registry from `main` and tags. Images are tagged by branch, SHA, and `latest` where applicable.
 
-The repository README and wiki use `ghcr.io/cryptnetworks/seddleup:latest` for
-normal operator examples. Pin an image digest only when a deployment
-intentionally needs an immutable reference for reproducibility or rollback.
+The repository README and wiki currently pin the published image by digest for reproducible deployments.
 
 ## Security Workflow
 
@@ -63,3 +61,7 @@ SeddleUp sends SMTP mail through EmailJS. Do not reintroduce a direct Nodemailer
 ## Release Workflow
 
 Version tags matching `v*.*.*` create a GitHub release with generated notes. Docker image publishing is handled by the Docker workflow for tag pushes.
+
+---
+
+[Wiki Home](Home) | [Running with Docker](Running-with-Docker) | [Configuration](Configuration) | [Troubleshooting](Troubleshooting)
